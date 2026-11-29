@@ -1,7 +1,5 @@
-const CACHE = 'my-faves-shell-v3-5-45-related-characters';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
-self.addEventListener('install', event => {event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));});
-self.addEventListener('activate', event => {event.waitUntil(Promise.all([caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('my-faves-shell-') && key !== CACHE).map(key => caches.delete(key)))),self.clients.claim()]));});
-self.addEventListener('fetch', event => {const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
-if(req.mode==='navigate'){event.respondWith(fetch(req).then(response => {if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./index.html',copy));}return response;}).catch(()=>caches.match('./index.html')));return;}
-event.respondWith(caches.match(req).then(cached=>cached||fetch(req)));});
+const CACHE='my-faves-shell-'+self.registration.scope+'-v3-5-51';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(self.registration.scope))return;e.respondWith(caches.open(CACHE).then(async c=>{if(r.mode==='navigate'){try{const res=await fetch(r);if(res.ok)await c.put('./index.html',res.clone());return res}catch{return c.match('./index.html')}}return (await c.match(r))||fetch(r)}))});
